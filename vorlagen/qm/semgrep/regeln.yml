@@ -1,0 +1,24 @@
+# Semgrep-Regeln aus dem Fehlerregister. Pro automatisierbarer Regel R-nnn eine Regel hier plus je ein Beispiel in
+# test/bad (muss anschlagen) und test/good (darf nicht anschlagen). Prüfen: qm/skripte/regeln-test.sh
+# Format bewusst schlicht (id, severity, message, pattern-regex, paths.include), damit auch der Ersatzläufer
+# qm/skripte/semgrep_lite.py ohne semgrep-Installation arbeitet.
+rules:
+  - id: qm-r001-kein-direkter-session-cookie
+    languages: [generic]
+    severity: ERROR
+    message: "R-001: Sitzung nie ueber einen einzelnen Cookie-Namen pruefen, zentrale Pruefung nutzen."
+    pattern-regex: '\.get\(\s*SESSION_COOKIE\s*\)'
+    paths:
+      include:
+        - "*.ts"
+        - "*.tsx"
+        - "*.js"
+  - id: qm-r002-action-nicht-per-hash
+    languages: [generic]
+    severity: ERROR
+    message: "R-002: Actions per 40-stelligem Commit-Hash pinnen, nicht per Tag oder Branch."
+    pattern-regex: 'uses:\s*[\w.-]+/[\w./-]+@(?![0-9a-f]{40}\b)\S+'
+    paths:
+      include:
+        - "*.yml"
+        - "*.yaml"
