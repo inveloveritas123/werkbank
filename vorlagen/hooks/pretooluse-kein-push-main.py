@@ -69,6 +69,17 @@ def pruefe_segment(tokens, cwd):
     return None
 
 
+def qm_projekt(d):
+    """Nur Projekte im QM-Kreislauf schuetzen (FEHLERREGISTER.md oder qm/ im Repo-Wurzelordner).
+    Wissens- und Skill-Repos (z. B. ~/Wissen mit git push gitea main) bleiben frei."""
+    import os
+    try:
+        root = subprocess.run(["git", "-C", d, "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=5).stdout.strip()
+    except Exception:
+        return False
+    return bool(root) and (os.path.exists(os.path.join(root, "FEHLERREGISTER.md")) or os.path.isdir(os.path.join(root, "qm")))
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -85,7 +96,14 @@ def main():
             tokens = shlex.split(seg, comments=False)
         except ValueError:
             tokens = seg.split()
+        if tokens[:1] == ["cd"] and len(tokens) > 1:
+            import os
+            cwd = os.path.normpath(os.path.join(cwd, os.path.expanduser(tokens[1])))
+            continue
         grund = pruefe_segment(tokens, cwd)
+        cdir = tokens[tokens.index("-C") + 1] if "-C" in tokens and tokens.index("-C") + 1 < len(tokens) else cwd
+        if grund and not qm_projekt(cdir):
+            grund = None
         if grund:
             sys.stderr.write("BLOCKIERT (Bau-QM-Kreislauf): Push nach main/master ist verboten (%s). "
                              "Auf einem Feature-Branch pushen und per Pull-Request mergen; Gate und Freigabe müssen grün sein.\n" % grund)

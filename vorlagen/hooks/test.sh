@@ -10,6 +10,9 @@ rot() { echo "  ROT  $1"; fail=1; }
 # Repo auf main und eines auf Feature-Branch
 git init -q -b main "$T/aufmain"; git -C "$T/aufmain" -c user.name=t -c user.email=t@t commit -q --allow-empty -m i
 git init -q -b feat/x "$T/aufbranch"; git -C "$T/aufbranch" -c user.name=t -c user.email=t@t commit -q --allow-empty -m i
+touch "$T/aufmain/FEHLERREGISTER.md" "$T/aufbranch/FEHLERREGISTER.md"
+mkdir -p "$T/x" "$T/y"; for r in x y; do git init -q "$T/$r"; touch "$T/$r/FEHLERREGISTER.md"; done
+git init -q -b main "$T/wissen"  # ohne FEHLERREGISTER: frei
 
 push() { # cwd kommando -> Exit-Code
   python3 -c 'import json,sys;print(json.dumps({"tool_name":"Bash","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$1" "$2" \
@@ -25,8 +28,8 @@ expect 2 "$T/aufbranch" "git push -u origin HEAD:main"
 expect 2 "$T/aufbranch" "git push --force origin +main"
 expect 2 "$T/aufbranch" "git push origin feat/x:refs/heads/main"
 expect 2 "$T/aufbranch" "git push --all"
-expect 2 "$T/aufbranch" "cd /x && git push origin main"
-expect 2 "$T/aufbranch" "git status; git -C /y push gitea main"
+expect 2 "$T/aufbranch" "cd $T/x && git push origin main"
+expect 2 "$T/aufbranch" "git status; git -C $T/y push gitea main"
 expect 2 "$T/aufmain" "git push"
 expect 2 "$T/aufmain" "git push origin HEAD"
 echo "▶ PreToolUse: erlaubt"
@@ -38,6 +41,7 @@ expect 0 "$T/aufbranch" "git push origin main:feature"
 expect 0 "$T/aufbranch" "echo main && ls"
 expect 0 "$T/aufbranch" "git commit -m 'push nach main vermeiden'"
 expect 0 "$T/aufbranch" "git log --oneline main"
+expect 0 "$T/wissen" "git push gitea main"  # Repo ohne QM-Kreislauf (z. B. ~/Wissen) bleibt frei
 
 echo "▶ SessionStart-Hook"
 mkdir -p "$T/mit/qm" "$T/ohne"
