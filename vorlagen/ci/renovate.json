@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommits"
+  ],
+  "labels": ["abhaengigkeiten"],
+  "timezone": "Europe/Berlin",
+  "schedule": ["before 7am on monday"],
+  "prConcurrentLimit": 5,
+  "vulnerabilityAlerts": { "labels": ["sicherheit"], "schedule": ["at any time"] },
+  "packageRules": [
+    { "matchUpdateTypes": ["minor", "patch"], "matchCurrentVersion": "!/^0/", "groupName": "minor und patch" },
+    { "matchManagers": ["github-actions"], "groupName": "github-actions", "pinDigests": true }
+  ]
+}

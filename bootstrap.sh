@@ -34,6 +34,7 @@ REPO="${WERKBANK_REPO:-https://github.com/inveloveritas123/werkbank.git}"
 WERKBANK_HOME="${WERKBANK_HOME:-$HOME/werkbank}"
 WERKBANK_REF="${WERKBANK_REF:-main}"          # git-Ref (Tag/Branch/Commit), der installiert wird
 WERKBANK_EXPECT_SHA="${WERKBANK_EXPECT_SHA:-}" # optionaler harter Integritäts-Pin (Commit-SHA)
+WERKBANK_SRC="${WERKBANK_SRC:-}"               # optional: lokale WERKBANK-Kopie statt Klon (für Tests/offline; nichts wird verändert)
 TARGET="${1:-$PWD}"; [ "$#" -gt 0 ] && shift || true   # Rest = werkbank-init-Flags
 
 echo "▶ WERKBANK-Bootstrap  (HOME=$WERKBANK_HOME, target=$TARGET, ref=$WERKBANK_REF)"
@@ -53,7 +54,11 @@ command -v gh >/dev/null || echo "  ! gh fehlt → PR/Issue-Features eingeschrä
 command -v gitleaks >/dev/null || echo "  ! gitleaks fehlt → D3 nutzt Built-in-Regex (ok)."
 
 # --- WERKBANK holen/aktualisieren (gepinnt auf $WERKBANK_REF) ---
-if [ -d "$WERKBANK_HOME/.git" ]; then
+if [ -n "$WERKBANK_SRC" ]; then
+  [ -f "$WERKBANK_SRC/werkbank-init.sh" ] || { echo "✗ WERKBANK_SRC=$WERKBANK_SRC ist keine WERKBANK-Kopie"; exit 1; }
+  WERKBANK_HOME="$(cd "$WERKBANK_SRC" && pwd)"
+  echo "▶ lokale WERKBANK-Kopie verwenden: $WERKBANK_HOME (kein Klon, kein Update)"
+elif [ -d "$WERKBANK_HOME/.git" ]; then
   # Bestehender Klon: deterministisch auf den gepinnten Ref bringen (Tag/Branch/Commit).
   echo "▶ WERKBANK aktualisieren → ref=$WERKBANK_REF"
   git -C "$WERKBANK_HOME" fetch --depth 1 --quiet origin "$WERKBANK_REF"
@@ -66,7 +71,7 @@ else
 fi
 
 # --- Integrität: ausgecheckten Commit ermitteln, optional hart pinnen ---
-ACTUAL_SHA="$(git -C "$WERKBANK_HOME" rev-parse HEAD)"
+ACTUAL_SHA="$(git -C "$WERKBANK_HOME" rev-parse HEAD 2>/dev/null || echo lokal)"
 if [ -n "$WERKBANK_EXPECT_SHA" ] && [ "$ACTUAL_SHA" != "$WERKBANK_EXPECT_SHA" ]; then
   echo "✗ Integritäts-Pin verletzt:"
   echo "    erwartet: $WERKBANK_EXPECT_SHA"
@@ -80,9 +85,14 @@ echo "▶ WERKBANK @ $ACTUAL_SHA (ref=$WERKBANK_REF)"
 echo "▶ Projekt einrichten"
 bash "$WERKBANK_HOME/werkbank-init.sh" "$TARGET" ${INIT_FLAGS[@]+"${INIT_FLAGS[@]}"}
 
+# --- Bau-QM-Kreislauf (Fehlerregister, Gate, Semgrep, Sicherheitssperre, CLAUDE.md-Verweis) ---
+echo "▶ Bau-QM-Kreislauf einrichten"
+bash "$WERKBANK_HOME/qm-init.sh" "$TARGET"
+
 cat <<EOF
 
 ✅ Bootstrap fertig. WERKBANK liegt in $WERKBANK_HOME, Projekt in $TARGET ist eingerichtet.
+Bau-QM-Kreislauf: qm/ + .github/workflows/gate.yml (Branch-Schutz: qm/BRANCH-SCHUTZ.md), lokal: bash qm/skripte/gate-lokal.sh
 Nächster Schritt: in $TARGET 'claude' öffnen (CLAUDE.md wird gelesen) oder
   python3 gates/runner.py --target . --report GATE-REPORT.md
 EOF
