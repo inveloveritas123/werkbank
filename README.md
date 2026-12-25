@@ -13,6 +13,8 @@ und sich gegen feste Prüfprojekte selbst verbessert. Modular: nicht jeder brauc
 > WERKBANK ist **kein Ersatz** für BMAD, sondern eine **DSGVO-/Souveränitäts-Schicht darüber.**
 
 ## Neues System — ein Befehl (Knopfdruck)
+> **Derzeit nicht abgenommen:** Der Befehl legt die Dateien an und endet mit Exit 3 („Projekt ist NICHT verdrahtet“).
+
 Klont WERKBANK und richtet das aktuelle Projekt komplett ein (Gates, Loop, Tribunal, Feedback, CLAUDE.md):
 ```bash
 curl -fsSL https://raw.githubusercontent.com/inveloveritas123/werkbank/main/bootstrap.sh | bash

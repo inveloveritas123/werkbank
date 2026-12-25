@@ -87,12 +87,18 @@ bash "$WERKBANK_HOME/werkbank-init.sh" "$TARGET" ${INIT_FLAGS[@]+"${INIT_FLAGS[@
 
 # --- Bau-QM-Kreislauf (Fehlerregister, Gate, Semgrep, Sicherheitssperre, CLAUDE.md-Verweis) ---
 echo "▶ Bau-QM-Kreislauf einrichten"
-bash "$WERKBANK_HOME/qm-init.sh" "$TARGET"
+qm_rc=0; bash "$WERKBANK_HOME/qm-init.sh" "$TARGET" || qm_rc=$?
+# Exit 3 ist die Notbremse (Dateien liegen, Vorlage nicht abgenommen), alles andere ein echter Fehler.
+case "$qm_rc" in 0|3) ;; *) echo "✗ QM-Dateien nicht angelegt (Exit $qm_rc)" >&2; exit "$qm_rc" ;; esac
 
 cat <<EOF
 
-✅ Bootstrap fertig. WERKBANK liegt in $WERKBANK_HOME, Projekt in $TARGET ist eingerichtet.
+WERKBANK liegt in $WERKBANK_HOME, die Dateien liegen in $TARGET.
 Bau-QM-Kreislauf: qm/ + .github/workflows/gate.yml (Branch-Schutz: qm/BRANCH-SCHUTZ.md), lokal: bash qm/skripte/gate-lokal.sh
 Nächster Schritt: in $TARGET 'claude' öffnen (CLAUDE.md wird gelesen) oder
   python3 gates/runner.py --target . --report GATE-REPORT.md
 EOF
+
+# --- NOTBREMSE: endet immer mit Exit 3, bis die Vorlage abgenommen ist (Test: tests/qm/notbremse.sh) ---
+echo "✗ Vorlage nicht abgenommen, Projekt ist NICHT verdrahtet" >&2
+exit 3
