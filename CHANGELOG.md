@@ -2,6 +2,11 @@
 
 > Append, neuster Eintrag oben (Gate H4).
 
+## 2026-12-25 — Notbremse: Einrichten endet mit Fehler, bis die Vorlage abgenommen ist
+- `qm-init.sh` und `bootstrap.sh` legen die Dateien weiter an, enden aber immer mit Exit 3 und dem Satz
+  „Vorlage nicht abgenommen, Projekt ist NICHT verdrahtet“. Andere Exit-Codes bleiben echte Fehler.
+- Neu: `tests/qm/notbremse.sh`. `tests/qm/akzeptanz.sh` erwartet jetzt Exit 3 statt 0.
+
 ## 2026-06-29 — AGENTS.md als SSoT + C4 agent-browser-Smoke + Webinar-Vergleich
 - **AGENTS.md ist jetzt kanonische Quelle der Wahrheit** (tool-übergreifend Claude/Codex), `CLAUDE.md`
   ist ein dünner `@AGENTS.md`-Zeiger. Neu: Repo-Root `AGENTS.md`/`CLAUDE.md` (Arbeit am Framework),

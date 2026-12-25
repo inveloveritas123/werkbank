@@ -3,6 +3,9 @@
 Ziel: **Jeder Fehler wird nur einmal gemacht.** Vorbild: Dokuflink (`FEHLERREGISTER.md`, `kette2.sh`), Skill `werkmeister`, Abschnitt „Bau-QM-Kreislauf“.
 Neue Projekte bekommen alles automatisch über `bootstrap.sh` (ruft `qm-init.sh`); in bestehende Projekte: `bash qm-init.sh /pfad/zum/projekt`.
 
+> **Notbremse:** Die Vorlage ist nicht abgenommen. `qm-init.sh` und `bootstrap.sh` legen die Dateien an und enden immer mit Exit 3 und
+> „Vorlage nicht abgenommen, Projekt ist NICHT verdrahtet“. Prüfen: `bash tests/qm/notbremse.sh`.
+
 ## Was ein Projekt bekommt
 | Datei | Zweck |
 |---|---|

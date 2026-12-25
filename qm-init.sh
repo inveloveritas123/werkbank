@@ -3,6 +3,8 @@
 # Legt an: qm/ (Fehlerregister, Freigaben, Semgrep-Regeln, Skripte, Nachprüfung-Log), .github/workflows/gate.yml,
 # renovate.json, qm/BRANCH-SCHUTZ.md und einen verwalteten Kreislauf-Block in CLAUDE.md.
 # Aufruf: qm-init.sh <zielverzeichnis> [--force]
+# NOTBREMSE: Die Vorlage ist nicht abgenommen. Die Dateien werden angelegt, das Skript endet aber immer mit Exit 3.
+# Andere Exit-Codes sind echte Fehler. Test: tests/qm/notbremse.sh
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:-.}"; FORCE=0; [ "${2:-}" = "--force" ] && FORCE=1
@@ -33,10 +35,12 @@ MD
 )"
 CM="$TARGET/CLAUDE.md"
 if [ -f "$CM" ] && grep -qF "$BEGIN" "$CM"; then
-  echo "  = CLAUDE.md: Kreislauf-Block bereits vorhanden"
+  echo "  = CLAUDE.md: Kreislauf-Block schon vorhanden"
 else
   { [ -f "$CM" ] && printf '\n'; printf '%s\n%s\n%s\n' "$BEGIN" "$BLOCK" "$END"; } >> "$CM"
   echo "  ✓ CLAUDE.md: Kreislauf-Block ergänzt"
 fi
 [ -f "$TARGET/qm/freigaben/.gitkeep" ] || : > "$TARGET/qm/freigaben/.gitkeep"
-echo "✅ QM-Kreislauf bereit. Lokal prüfen: bash qm/skripte/gate-lokal.sh"
+echo "QM-Dateien liegen in $TARGET. Es fehlen Branch-Schutz, Freigabepflicht und der Nachweis, dass das Gate sperrt."
+echo "✗ Vorlage nicht abgenommen, Projekt ist NICHT verdrahtet" >&2
+exit 3

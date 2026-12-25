@@ -11,7 +11,9 @@ g()   { ( cd "$P" && bash qm/skripte/gate-lokal.sh "$@" ) >"$T/out.txt" 2>&1; ec
 git_() { git -C "$P" -c user.name=qm -c user.email=qm@example.invalid "$@"; }
 
 echo "▶ 1. bootstrap.sh in Temp-Projekt"
-WERKBANK_SRC="$WB" HOME="$T/home" bash "$WB/bootstrap.sh" "$P" --no-bmad >"$T/bootstrap.log" 2>&1 || { tail -20 "$T/bootstrap.log"; rot "bootstrap.sh fehlgeschlagen"; exit 1; }
+WERKBANK_SRC="$WB" HOME="$T/home" bash "$WB/bootstrap.sh" "$P" --no-bmad >"$T/bootstrap.log" 2>&1; rc=$?
+# Exit 3 = Notbremse (Vorlage nicht abgenommen); 0 oder ein anderer Fehler ist rot.
+[ "$rc" = 3 ] && ok "bootstrap.sh endet mit der Notbremse (rc=3)" || { tail -20 "$T/bootstrap.log"; rot "bootstrap.sh: erwartet rc=3, war $rc"; exit 1; }
 for f in qm/FEHLERREGISTER.md qm/freigaben/FREIGABE-VORLAGE.md qm/semgrep/regeln.yml qm/nachpruefung-log.md qm/skripte/gate-lokal.sh \
          qm/BRANCH-SCHUTZ.md .github/workflows/gate.yml renovate.json; do
   [ -f "$P/$f" ] && ok "$f vorhanden" || rot "$f fehlt"; done
